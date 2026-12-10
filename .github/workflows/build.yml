@@ -79,7 +79,7 @@ jobs:
 
       - name: Check discord stub is packaged
         run: |
-          for f in app/build/outputs/apk/debug/*universal*.apk; do
+          for f in app/build/outputs/apk/debug/*.apk; do
             unzip -l "$f" | grep -q 'lib/arm64-v8a/libdiscord_partner_sdk.so'
           done
 
