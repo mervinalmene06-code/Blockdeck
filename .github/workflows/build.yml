@@ -1,0 +1,91 @@
+name: Blockdeck - Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Pinned to the commits LeviDroid-Modder main (LiteLDev/LeviLauncher-Android) uses.
+      - name: Fetch native submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {
+            local url="$1" sha="$2" dir="$3"
+            rm -rf "$dir"; mkdir -p "$dir"
+            git -C "$dir" init -q
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch -q --depth 1 origin "$sha"
+            git -C "$dir" checkout -q FETCH_HEAD
+            git -C "$dir" submodule update --init --recursive --depth 1
+          }
+          fetch https://github.com/LiteLDev/preloader-android cc08b40a31471d3e2dedb267f5f17b28da2b0604 app/src/main/cpp/preloader
+          fetch https://github.com/microsoft/libHttpClient f8ae1d9cf931d9d55542865eee395adca5bdbe41 app/src/main/cpp/libHttpClient
+
+      - name: Placeholder google-services.json
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {"project_number": "000000000000", "project_id": "ci-placeholder", "storage_bucket": "ci-placeholder.appspot.com"},
+            "client": [{
+              "client_info": {"mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                              "android_client_info": {"package_name": "com.blockdeck.launcher"}},
+              "oauth_client": [],
+              "api_key": [{"current_key": "AIzaSyCIOnlyPlaceholderKey"}],
+              "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+            }],
+            "configuration_version": "1"
+          }
+          JSON
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Build Tools 35.0.0
+        run: sdkmanager "build-tools;35.0.0"
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: "2.9.9"
+
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28c
+          link-to-sdk: true
+
+      - name: Build APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Check discord stub is packaged
+        run: |
+          for f in app/build/outputs/apk/debug/*universal*.apk; do
+            unzip -l "$f" | grep -q 'lib/arm64-v8a/libdiscord_partner_sdk.so'
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blockdeck-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30

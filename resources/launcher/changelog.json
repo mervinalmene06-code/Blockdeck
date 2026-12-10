@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "headline": "LeviLauncher v1.7.3",
+  "summary": "Added Minecraft 26.70 support for inbuilt mods, fixed PojavControls, and reorganized content downloads into the Resource Hub with LeviMC and CurseForge. Native mods, including upcoming LeviLamina mods, will be published on LeviMC.",
+  "sections": [
+    {
+      "title": "v1.7.3 - New Features",
+      "items": [
+        {
+          "text": "Added Minecraft 26.70 support for inbuilt mods."
+        }
+      ]
+    },
+    {
+      "title": "v1.7.3 - Improvements",
+      "items": [
+        {
+          "text": "Renamed Content Download to Resource Hub and Marketplace to LeviMC, with LeviMC listed first, followed by CurseForge."
+        },
+        {
+          "text": "Removed the External Mods download catalog. Native mods will now be published on LeviMC, including upcoming LeviLamina mods."
+        }
+      ]
+    },
+    {
+      "title": "v1.7.3 - Fixes",
+      "items": [
+        {
+          "text": "Fixed PojavControls touch issues"
+        }
+      ]
+    }
+  ]
+}
